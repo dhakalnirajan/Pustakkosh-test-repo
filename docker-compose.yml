@@ -1,0 +1,266 @@
+services:
+  db:
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+
+    image: pgvector/pgvector:0.8.0-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pustakosh
+      POSTGRES_USER: pustakosh
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pustakosh -d pustakosh"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks: [internal]
+
+  migrate:
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://pustakosh:${POSTGRES_PASSWORD}@db:5432/pustakosh
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+
+    networks: [internal]
+
+  seed-data:
+    profiles: [seed]
+    build: ./backend
+    restart: "no"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://pustakosh:${POSTGRES_PASSWORD}@db:5432/pustakosh
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    volumes: ["./scripts:/workspace/scripts:ro", "./backend:/workspace/backend:ro"]
+    command: ["python", "/workspace/scripts/generate_seed_data.py"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    networks: [internal]
+
+  api:
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://pustakosh:${POSTGRES_PASSWORD}@db:5432/pustakosh
+      MODEL_DIR: /app/models
+      MODEL_INFERENCE_URL: ${MODEL_INFERENCE_URL-}
+      INFERENCE_SHARED_SECRET: ${INFERENCE_SHARED_SECRET:-}
+      DATASET_PSEUDONYMIZATION_KEY: ${DATASET_PSEUDONYMIZATION_KEY:-}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      SQS_METADATA_IMPORT_QUEUE_URL: ${SQS_METADATA_IMPORT_QUEUE_URL:-}
+      METADATA_IMPORT_BUCKET: ${METADATA_IMPORT_BUCKET:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+    volumes: ["./models:/app/models:ro"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    expose: ["8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+    networks: [internal]
+
+  web:
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+
+    build: ./frontend
+    restart: unless-stopped
+    expose: ["8080"]
+    networks: [internal]
+
+  gateway:
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    restart: unless-stopped
+    ports: ["${HTTP_PORT:-80}:8080"]
+    volumes: ["./infrastructure/nginx/gateway.conf:/etc/nginx/nginx.conf:ro"]
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_started}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+    networks: [internal]
+
+  ml-train:
+    profiles: [gpu-training]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.gpu
+    image: pustakosh-ml:cuda
+    command: ["/usr/local/bin/run-training-release.sh"]
+    environment:
+      MODEL_RELEASE_ID: ${MODEL_RELEASE_ID:-}
+      CATALOG_PATH: ${CATALOG_PATH:-/workspace/data/catalog.csv}
+      INTERACTIONS_PATH: ${INTERACTIONS_PATH:-/workspace/data/interactions.csv}
+      MODEL_ROOT: /workspace/models
+    volumes:
+      - ./data:/workspace/data:ro
+      - ./models:/workspace/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: "no"
+
+  redis:
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    volumes: [redis_data:/data]
+    expose: ["6379"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [internal]
+
+
+  metadata-dispatcher:
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+
+    profiles: [queue]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.worker
+    command: ["python", "/workspace/scripts/metadata_outbox_dispatcher.py", "--tenant-id", "${METADATA_IMPORT_TENANT_ID:-0}"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://pustakosh:${POSTGRES_PASSWORD}@db:5432/pustakosh
+      SQS_METADATA_IMPORT_QUEUE_URL: ${SQS_METADATA_IMPORT_QUEUE_URL:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    networks: [internal]
+
+  metadata-worker:
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+
+    profiles: [queue]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.worker
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://pustakosh:${POSTGRES_PASSWORD}@db:5432/pustakosh
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      SQS_METADATA_IMPORT_QUEUE_URL: ${SQS_METADATA_IMPORT_QUEUE_URL:-}
+      METADATA_IMPORT_BUCKET: ${METADATA_IMPORT_BUCKET:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      METADATA_IMPORT_MAX_BYTES: ${METADATA_IMPORT_MAX_BYTES:-536870912}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    networks: [internal]
+
+  ml-inference:
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+
+    profiles: [gpu-inference]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.gpu
+    image: pustakosh-ml:cuda
+    command: ["uvicorn", "pustakosh_ml.serve:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "1"]
+    environment:
+      MODEL_ROOT: /workspace/models
+      INFERENCE_SHARED_SECRET: ${INFERENCE_SHARED_SECRET:-}
+      CUDA_VISIBLE_DEVICES: ${CUDA_VISIBLE_DEVICES:-0}
+      INFERENCE_CPU_THREADS: ${INFERENCE_CPU_THREADS:-4}
+      TIER2_MARGIN_THRESHOLD: ${TIER2_MARGIN_THRESHOLD:-0.035}
+      TIER2_SEQUENCE_MODEL: ${TIER2_SEQUENCE_MODEL:-ensemble}
+      MAX_TENANT_MODEL_CACHE: ${MAX_TENANT_MODEL_CACHE:-2}
+    volumes: ["./models:/workspace/models:ro"]
+    expose: ["8001"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    networks: [internal]
+
+  ml-inference-cpu:
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+
+    profiles: [cpu-inference]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.inference-cpu
+    environment:
+      MODEL_ROOT: /workspace/models
+      INFERENCE_SHARED_SECRET: ${INFERENCE_SHARED_SECRET:-}
+      INFERENCE_CPU_THREADS: ${INFERENCE_CPU_THREADS:-4}
+      TIER2_MARGIN_THRESHOLD: ${TIER2_MARGIN_THRESHOLD:-0.035}
+      TIER2_SEQUENCE_MODEL: ${TIER2_SEQUENCE_MODEL:-ensemble}
+      MAX_TENANT_MODEL_CACHE: ${MAX_TENANT_MODEL_CACHE:-2}
+    volumes: ["./models:/workspace/models:ro"]
+    expose: ["8001"]
+    restart: unless-stopped
+    networks: [internal]
+
+  inference-lb:
+    profiles: [gpu-inference, cpu-inference]
+    image: haproxy:2.9-alpine
+    restart: unless-stopped
+    volumes: ["./infrastructure/inference-haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]
+    expose: ["8100"]
+    networks: [internal]
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:

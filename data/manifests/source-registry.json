@@ -1,0 +1,255 @@
+{
+  "manifest_version": 1,
+  "project": "Pustakosh",
+  "kind": "source-registry",
+  "generated_on": "2026-12-06",
+  "note": "Registry of configured source adapters only. This is not a data-fetch manifest and does not indicate that any source has been downloaded or approved. Newly supplied Hugging Face dataset references are registered as candidates only; repository existence, exact configs/files, schema, license, provenance, and permitted purposes must be checked before enabling. pfaha Goodreads and OpenShelf book-only adapters are now implemented but remain disabled until rights attestations are supplied. DOAB bulk download is deliberately disabled because the dataset includes page images and extracted page text; a metadata-only projection is required.",
+  "sources": [
+    {
+      "id": "openlibrary",
+      "type": "official_api_and_monthly_dumps",
+      "adapter": "ml/pustakosh_ml/connectors.py:OpenLibrary",
+      "fetch_script": "scripts/fetch_metadata_dumps.py",
+      "url": "https://openlibrary.org/developers/api",
+      "purpose": [
+        "metadata_import",
+        "cover_reference"
+      ],
+      "default_enabled": true,
+      "restrictions": [
+        "identifying_user_agent",
+        "rate_limits",
+        "source_attribution",
+        "field_specific_rights",
+        "training_authorization_opt_in"
+      ]
+    },
+    {
+      "id": "library_of_congress",
+      "type": "official_json_api",
+      "adapter": "ml/pustakosh_ml/connectors.py:LibraryOfCongress",
+      "fetch_script": "ml/pustakosh_ml/ingest_api.py",
+      "url": "https://www.loc.gov/books/",
+      "purpose": [
+        "bibliographic_metadata"
+      ],
+      "default_enabled": true,
+      "restrictions": [
+        "record_specific_rights",
+        "image_rights",
+        "training_authorization_opt_in"
+      ]
+    },
+    {
+      "id": "google_books",
+      "type": "official_api",
+      "adapter": "ml/pustakosh_ml/connectors.py:GoogleBooks",
+      "fetch_script": "ml/pustakosh_ml/ingest_api.py",
+      "url": "https://developers.google.com/books",
+      "purpose": [
+        "bibliographic_metadata",
+        "external_rating_aggregates"
+      ],
+      "default_enabled": false,
+      "restrictions": [
+        "Google_Books_API_Terms",
+        "terms_review_required",
+        "metadata_import_attestation_required",
+        "separate_written_commercial_authorization_required_for_paid_app",
+        "public_display_attestation_required",
+        "training_authorization_opt_in"
+      ]
+    },
+    {
+      "id": "brightdata_goodreads",
+      "type": "huggingface_dataset_snapshot",
+      "adapter": "ml/pustakosh_ml/source_adapters.py:normalize_goodreads",
+      "fetch_script": "scripts/fetch_external_datasets.py --source goodreads_brightdata",
+      "url": "https://huggingface.co/datasets/BrightData/Goodreads-Books",
+      "purpose": [
+        "bibliographic_metadata",
+        "community_rating_aggregates"
+      ],
+      "default_enabled": false,
+      "restrictions": [
+        "Bright_Data_MSA",
+        "metadata_import_attestation",
+        "training_use_attestation",
+        "public_display_attestation"
+      ]
+    },
+    {
+      "id": "books_library",
+      "type": "huggingface_dataset_snapshot",
+      "adapter": "ml/pustakosh_ml/source_adapters.py:normalize_books_library",
+      "fetch_script": "scripts/fetch_external_datasets.py --source books_library",
+      "url": "https://huggingface.co/datasets/buithien/BooksLibrary",
+      "purpose": [
+        "bibliographic_metadata"
+      ],
+      "default_enabled": false,
+      "restrictions": [
+        "license_card_claim_requires_provenance_review",
+        "metadata_import_attestation",
+        "training_use_attestation"
+      ]
+    },
+    {
+      "id": "books_dataset",
+      "type": "huggingface_dataset_snapshot",
+      "adapter": "ml/pustakosh_ml/source_adapters.py:normalize_books_dataset",
+      "fetch_script": "scripts/fetch_external_datasets.py --source books_dataset",
+      "url": "https://huggingface.co/datasets/buithien/BooksDataset",
+      "purpose": [
+        "bibliographic_metadata"
+      ],
+      "default_enabled": false,
+      "restrictions": [
+        "license_card_claim_requires_provenance_review",
+        "metadata_import_attestation",
+        "training_use_attestation"
+      ]
+    },
+    {
+      "id": "amazon_kaggle_books_reviews",
+      "type": "kaggle_dataset_archive",
+      "adapter": "ml/pustakosh_ml/source_adapters.py:normalize_amazon_book,normalize_amazon_review",
+      "fetch_script": "scripts/fetch_external_datasets.py --source amazon_kaggle",
+      "normalizer": "scripts/normalize_kaggle_books_reviews.py",
+      "url": "https://www.kaggle.com/datasets/mohamedbakhet/amazon-books-reviews",
+      "purpose": [
+        "bibliographic_metadata",
+        "derived_rating_aggregates",
+        "review_training",
+        "optional_review_display"
+      ],
+      "default_enabled": false,
+      "restrictions": [
+        "kaggle_terms_and_underlying_review_rights_review",
+        "metadata_import_attestation",
+        "training_use_attestation",
+        "review_training_attestation",
+        "review_display_attestation",
+        "reviewer_identifiers_discarded"
+      ]
+    },
+    {
+      "id": "open_index_open_library",
+      "type": "huggingface_dataset_candidate",
+      "repo_id": "open-index/open-library",
+      "purpose": [
+        "catalog_metadata"
+      ],
+      "default_enabled": false,
+      "adapter": "pending_schema_and_rights_validation",
+      "restrictions": [
+        "verify_repository_and_revision",
+        "inspect_dataset_configs_and_columns",
+        "verify_license_and_upstream_provenance",
+        "source_specific_metadata_import_attestation",
+        "separate_training_use_attestation",
+        "no_full_book_content",
+        "no_reviewer_identity_import",
+        "manual_schema_mapping_required",
+        "Not yet mapped to the existing multi-file Open Library dump importer; dataset config and row schemas must be inspected."
+      ]
+    },
+    {
+      "id": "pfaha_goodreads_books",
+      "type": "huggingface_dataset_snapshot",
+      "repo_id": "pfaha/goodreads-books",
+      "purpose": [
+        "catalog_metadata_and_aggregate_signals"
+      ],
+      "default_enabled": false,
+      "adapter": "ml/pustakosh_ml/source_adapters.py:normalize_pfaha_goodreads",
+      "restrictions": [
+        "Goodreads Terms of Service; non-commercial research/educational description; legal review before commercial use",
+        "source-specific metadata_import attestation",
+        "separate training_use and public_display attestation",
+        "no reviewer identities or review text"
+      ],
+      "fetch_script": "scripts/fetch_external_datasets.py --source pfaha_goodreads --file-glob raw/books-part*.parquet"
+    },
+    {
+      "id": "meganariley_open_shelf",
+      "type": "huggingface_dataset_snapshot",
+      "repo_id": "meganariley/open-shelf",
+      "purpose": [
+        "community_metadata_and_aggregate_signals"
+      ],
+      "default_enabled": false,
+      "adapter": "ml/pustakosh_ml/source_adapters.py:normalize_open_shelf",
+      "restrictions": [
+        "ODC-By attribution",
+        "seed data originated from a personal Goodreads export; provenance review",
+        "metadata_import attestation",
+        "separate training_use and public_display attestation",
+        "download books.parquet only; contributions.parquet contains contributor usernames and is excluded",
+        "individual Goodreads shelves/ratings/dates are not imported"
+      ],
+      "fetch_script": "scripts/fetch_external_datasets.py --source open_shelf --file-glob books.parquet"
+    },
+    {
+      "id": "biglam_doab_metadata_extraction",
+      "type": "huggingface_dataset_candidate",
+      "repo_id": "biglam/doab-metadata-extraction",
+      "purpose": [
+        "catalog_metadata"
+      ],
+      "default_enabled": false,
+      "adapter": "ml/pustakosh_ml/source_adapters.py:normalize_doab_metadata",
+      "restrictions": [
+        "record-level license_type/license_url review",
+        "metadata-only field projection; never download page_images, page_texts, PDF files or raw page content",
+        "CC BY-NC records are not cleared for commercial reuse",
+        "separate metadata_import, training_use and public_display attestation"
+      ],
+      "fetch_script": "manual metadata-only projection required; generic bulk download intentionally disabled"
+    },
+    {
+      "id": "empathyai_books_ner_dataset",
+      "type": "huggingface_dataset_candidate",
+      "repo_id": "empathyai/books-ner-dataset",
+      "purpose": [
+        "search_ner_training"
+      ],
+      "default_enabled": false,
+      "adapter": "pending_schema_and_rights_validation",
+      "restrictions": [
+        "verify_repository_and_revision",
+        "inspect_dataset_configs_and_columns",
+        "verify_license_and_upstream_provenance",
+        "source_specific_metadata_import_attestation",
+        "separate_training_use_attestation",
+        "no_full_book_content",
+        "no_reviewer_identity_import",
+        "manual_schema_mapping_required",
+        "Not a catalog import source; NER labels and text require their own training-use review.",
+        "CC0-1.0 dataset card; English-only synthetic queries derived from Project Gutenberg catalogue, suitable for NER training not catalog ingestion"
+      ]
+    },
+    {
+      "id": "microsoft_kitab",
+      "type": "huggingface_dataset_candidate",
+      "repo_id": "microsoft/kitab",
+      "purpose": [
+        "author_work_graph"
+      ],
+      "default_enabled": false,
+      "adapter": "pending_schema_and_rights_validation",
+      "restrictions": [
+        "verify_repository_and_revision",
+        "inspect_dataset_configs_and_columns",
+        "verify_license_and_upstream_provenance",
+        "source_specific_metadata_import_attestation",
+        "separate_training_use_attestation",
+        "no_full_book_content",
+        "no_reviewer_identity_import",
+        "manual_schema_mapping_required",
+        "Graph records must be mapped to canonical work/author IDs; do not treat edges as verified user preferences.",
+        "MIT-tagged repository includes author/work evaluation data and constraint-query examples; use for retrieval evaluation, not user preference training"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Agent and contributor rules
+- Read `ARCHITECTURE.md` and `docs/` before changing domain contracts.
+- PostgreSQL is authoritative; use Alembic migrations, never runtime `create_all`. Local test fixtures may create isolated temporary schemas.
+- Work and Edition are separate entities. ISBN identifies an edition, not a work.
+- Preserve source provenance and raw source identifiers during ingestion.
+- Never merge records solely because titles match.
+- Never fetch or store book document files. Catalog metadata and cover URLs only.
+- Reader files are local browser inputs; do not send document bytes to APIs.
+- Recommendation explanations must be grounded in recorded features/signals.
+- Catalog writes require provisioned editor/admin roles. Private tenant membership is operator-provisioned; do not allow self-selected tenant joins.
+- Add tests for every API/domain change. Do not silently swallow ingestion errors.

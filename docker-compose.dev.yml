@@ -1,0 +1,26 @@
+services:
+  api:
+    environment:
+      APP_ENV: development
+      SECRET_KEY: ${SECRET_KEY:-local-compose-development-secret-change-before-sharing}
+      DATABASE_URL: postgresql+psycopg://pustakosh:${POSTGRES_PASSWORD}@db:5432/pustakosh
+      CORS_ORIGINS: http://localhost:5173
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    volumes:
+      - ./backend:/app
+      - ./models:/app/models:ro
+    ports: ["8000:8000"]
+  web:
+    image: node:22-alpine
+    working_dir: /workspace/frontend
+    command: ["sh", "-lc", "npm install --no-audit --no-fund && npm run dev -- --host 0.0.0.0 --port 5173"]
+    volumes:
+      - ./frontend:/workspace/frontend
+      - frontend_node_modules:/workspace/frontend/node_modules
+    ports: ["5173:5173"]
+    depends_on:
+      api: {condition: service_started}
+  gateway:
+    profiles: ["disabled-in-dev"]
+volumes:
+  frontend_node_modules:

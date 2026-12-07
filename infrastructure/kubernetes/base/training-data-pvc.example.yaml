@@ -1,0 +1,13 @@
+# Optional PVC for a prepared, access-controlled catalog.csv and interactions.csv.
+# For large datasets, object storage is usually a better source than a shared PVC.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pustakosh-training-data
+  namespace: pustakosh
+spec:
+  accessModes: [ReadOnlyMany]
+  storageClassName: REPLACE_WITH_ROX_STORAGE_CLASS
+  resources:
+    requests:
+      storage: 100Gi

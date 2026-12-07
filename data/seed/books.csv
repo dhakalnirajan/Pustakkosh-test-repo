@@ -1,0 +1,13 @@
+source,source_key,title,author,language,subjects,description,publish_year,publisher,cover_url,isbn
+seed,ne-001,Muna Madan,Laxmi Prasad Devkota,ne,"Nepali poetry|classic|love","A foundational Nepali narrative poem.",1959, Sajha Prakashan,,
+seed,ne-002,Shirishko Phool,Parijat,ne,"Nepali novel|literature|existentialism","A landmark modern Nepali novel.",1965, Sajha Prakashan,,
+seed,ne-003,Palpasa Café,Narayan Wagle,ne,"Nepali novel|war|contemporary","A contemporary Nepali novel set against conflict.",2005, Nepalaya,,
+seed,ne-004,Seto Dharti,Amar Neupane,ne,"Nepali novel|history|literature","A novel exploring history and social life.",2012, FinePrint,,
+seed,ne-005,Karnali Blues,Buddhisagar,ne,"Nepali novel|family|coming of age","A family-centered Nepali novel.",2010, FinePrint,,
+seed,hi-001,Godaan,Munshi Premchand,hi,"Hindi novel|rural life|classic","A classic Hindi novel about rural society.",1936,,, 
+seed,hi-002,Gunahon Ka Devta,Dharamvir Bharati,hi,"Hindi novel|romance|classic","A Hindi literary novel.",1949,,, 
+seed,hi-003,Raag Darbari,Shrilal Shukla,hi,"Hindi satire|politics|classic","A satirical novel about institutions and rural politics.",1968,,, 
+seed,en-001,The Selfish Gene,Richard Dawkins,en,"evolution|biology|science","An influential work on gene-centered evolutionary theory.",1976,Oxford University Press,,
+seed,en-002,Cosmos,Carl Sagan,en,"astronomy|science|cosmology","A popular science exploration of the universe.",1980,Random House,,
+seed,en-003,The Dispossessed,Ursula K. Le Guin,en,"science fiction|political philosophy","A science fiction novel exploring political systems.",1974,Harper & Row,,
+seed,en-004,Meditations,Marcus Aurelius,en,"stoicism|philosophy|classics","A collection of philosophical reflections.",180,,, 

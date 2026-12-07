@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pustakosh-api
+  namespace: pustakosh
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: pustakosh-api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

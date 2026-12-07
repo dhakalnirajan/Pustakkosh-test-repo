@@ -1,0 +1,7 @@
+# Minimal custom model serving runtime. No Hugging Face, scikit-learn, or training dependencies.
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+numpy>=1.26,<3
+# Install the CUDA-specific PyTorch wheel matching your host driver when a supported GPU is present.
+# Standard pip installation may select a CPU wheel; CPU inference remains supported.
+torch>=2.3,<3

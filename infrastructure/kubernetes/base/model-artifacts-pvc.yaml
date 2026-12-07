@@ -1,0 +1,13 @@
+# Optional shared model-artifact volume. Set a StorageClass that supports RWX.
+# Object storage plus an init/sync sidecar is often preferable at larger scale.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pustakosh-model-artifacts
+  namespace: pustakosh
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: REPLACE_WITH_RWX_STORAGE_CLASS
+  resources:
+    requests:
+      storage: 100Gi

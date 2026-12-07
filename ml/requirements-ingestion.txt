@@ -1,0 +1,7 @@
+# Optional ingestion tooling; install separately from the API runtime.
+pandas>=2.2
+pyarrow>=17.0
+huggingface_hub>=0.26
+safetensors>=0.4
+kaggle>=1.6
+sentencepiece>=0.2.0

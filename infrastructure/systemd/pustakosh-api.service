@@ -1,0 +1,24 @@
+[Unit]
+Description=Pustakosh API and static frontend
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pustakosh
+Group=pustakosh
+WorkingDirectory=/opt/pustakosh/backend
+EnvironmentFile=/etc/pustakosh/pustakosh.env
+Environment=APP_ENV=production
+ExecStart=/opt/pustakosh/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 4 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/pustakosh /var/log/pustakosh
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

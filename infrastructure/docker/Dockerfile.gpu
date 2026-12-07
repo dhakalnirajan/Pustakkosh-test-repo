@@ -1,0 +1,27 @@
+# CUDA-enabled runtime for the ML code owned by the project team.
+# PyTorch/CUDA versions must be revalidated against the target NVIDIA driver.
+FROM pytorch/pytorch:2.15.0-cuda13.2-cudnn9-runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/workspace/ml
+WORKDIR /workspace
+
+COPY ml/pyproject.toml /workspace/ml/pyproject.toml
+COPY ml/pustakosh_ml /workspace/ml/pustakosh_ml
+COPY ml/scripts /workspace/ml/scripts
+RUN python -m pip install --upgrade pip && python -m pip install -e /workspace/ml
+
+COPY infrastructure/scripts/gpu-entrypoint.sh /usr/local/bin/gpu-entrypoint
+COPY infrastructure/scripts/check-gpu.py /opt/pustakosh/check-gpu.py
+COPY infrastructure/scripts/package-model-release.py /opt/pustakosh/package-model-release.py
+COPY infrastructure/scripts/run-training-release.sh /usr/local/bin/run-training-release.sh
+RUN chmod 0755 /usr/local/bin/gpu-entrypoint /usr/local/bin/run-training-release.sh && \
+    useradd --create-home --uid 10001 --shell /bin/bash mluser && \
+    mkdir -p /workspace/data /workspace/models && \
+    chown -R mluser:mluser /workspace /opt/pustakosh
+
+USER mluser
+ENTRYPOINT ["/usr/local/bin/gpu-entrypoint"]
+CMD ["bash", "-lc", "echo CUDA runtime is ready; pass a training or inference command."]

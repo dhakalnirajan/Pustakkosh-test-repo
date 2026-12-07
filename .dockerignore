@@ -1,0 +1,15 @@
+.git
+.env
+.venv
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+**/dist
+**/*.db
+models/**
+!models/.gitkeep
+data/raw/**
+data/processed/**
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.zip

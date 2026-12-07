@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pustakosh-metadata-outbox-dispatcher-tenant-REPLACE
+  namespace: pustakosh
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: pustakosh-metadata-outbox-dispatcher-tenant-REPLACE}
+  template:
+    metadata:
+      labels: {app: pustakosh-metadata-outbox-dispatcher-tenant-REPLACE}
+    spec:
+      serviceAccountName: pustakosh-metadata-worker # SQS SendMessage only for this queue.
+      containers:
+        - name: dispatcher
+          image: registry.example.com/pustakosh-worker:REPLACE_WITH_IMMUTABLE_TAG
+          imagePullPolicy: IfNotPresent
+          command: ["python", "/workspace/scripts/metadata_outbox_dispatcher.py", "--tenant-id", "REPLACE_WITH_NUMERIC_TENANT_ID"]
+          envFrom:
+            - configMapRef: {name: pustakosh-config}
+            - secretRef: {name: pustakosh-secrets}
+          env:
+            - name: APP_ENV
+              value: production
+            - name: SQS_METADATA_IMPORT_QUEUE_URL
+              valueFrom: {secretKeyRef: {name: pustakosh-secrets, key: sqs-metadata-import-queue-url}}
+            - name: AWS_REGION
+              value: us-east-1
+            - name: OUTBOX_POLL_SECONDS
+              value: "2"
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities: {drop: [ALL]}

@@ -1,0 +1,14 @@
+# CPU serving fallback: same custom inference source and artifact contract as the CUDA image.
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PYTHONPATH=/workspace/ml
+WORKDIR /workspace
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN python -m pip install --upgrade pip && \
+    python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0 && \
+    python -m pip install fastapi==0.115.6 'uvicorn[standard]==0.34.0' 'numpy>=1.26,<3' 'sentencepiece>=0.2.0'
+COPY ml/pyproject.toml /workspace/ml/pyproject.toml
+COPY ml/pustakosh_ml /workspace/ml/pustakosh_ml
+RUN useradd --create-home --uid 10003 model && mkdir -p /workspace/models && chown -R model:model /workspace
+USER model
+EXPOSE 8001
+CMD ["uvicorn", "pustakosh_ml.serve:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "1"]

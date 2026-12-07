@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pustakosh-config
+  namespace: pustakosh
+data:
+  APP_ENV: "production"
+  ACCESS_TOKEN_MINUTES: "15"
+  REFRESH_TOKEN_DAYS: "30"
+  CORS_ORIGINS: "https://pustakosh.example.com"
+  MODEL_DIR: "/app/models"
+  MODEL_INFERENCE_URL: ""
+  MODEL_INFERENCE_TIMEOUT_MS: "400"
+  MAX_TENANT_MODEL_CACHE: "2"
+  TIER2_MARGIN_THRESHOLD: "0.035"
+  TIER2_SEQUENCE_MODEL: "ensemble"
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUNBUFFERED: "1"

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "reviewed_at": "YYYY-MM-DD",
+  "sources": {
+    "google_books": {
+      "approved_by": "REPLACE_WITH_REVIEWER",
+      "terms_url": "https://developers.google.com/books/terms",
+      "metadata_import": false,
+      "commercial_use_authorized": false,
+      "training_use": false,
+      "public_display": false,
+      "expires_at": "YYYY-MM-DD"
+    },
+    "brightdata_goodreads": {
+      "approved_by": "REPLACE_WITH_REVIEWER",
+      "terms_url": "https://brightdata.com/legal/master-service-agreement",
+      "metadata_import": false,
+      "training_use": false,
+      "public_display": false,
+      "expires_at": "YYYY-MM-DD"
+    },
+    "books_library": {
+      "approved_by": "REPLACE_WITH_REVIEWER",
+      "terms_url": "https://huggingface.co/datasets/buithien/BooksLibrary",
+      "metadata_import": false,
+      "training_use": false,
+      "public_display": false,
+      "expires_at": "YYYY-MM-DD"
+    },
+    "books_dataset": {
+      "approved_by": "REPLACE_WITH_REVIEWER",
+      "terms_url": "https://huggingface.co/datasets/buithien/BooksDataset",
+      "metadata_import": false,
+      "training_use": false,
+      "public_display": false,
+      "expires_at": "YYYY-MM-DD"
+    },
+    "amazon_books_reviews": {
+      "approved_by": "REPLACE_WITH_REVIEWER",
+      "terms_url": "https://www.kaggle.com/datasets/mohamedbakhet/amazon-books-reviews",
+      "metadata_import": false,
+      "training_use": false,
+      "review_training": false,
+      "review_display": false,
+      "public_display": false,
+      "expires_at": "YYYY-MM-DD"
+    },
+    "pfaha_goodreads": {
+      "approved_by": "REPLACE_WITH_REVIEWER",
+      "terms_url": "https://huggingface.co/datasets/pfaha/goodreads-books",
+      "metadata_import": false,
+      "training_use": false,
+      "public_display": false,
+      "commercial_use_authorized": false,
+      "expires_at": "YYYY-MM-DD"
+    },
+    "open_shelf": {
+      "approved_by": "REPLACE_WITH_REVIEWER",
+      "terms_url": "https://huggingface.co/datasets/meganariley/open-shelf",
+      "metadata_import": false,
+      "training_use": false,
+      "public_display": false,
+      "expires_at": "YYYY-MM-DD"
+    },
+    "doab_metadata": {
+      "approved_by": "REPLACE_WITH_REVIEWER",
+      "terms_url": "https://huggingface.co/datasets/biglam/doab-metadata-extraction",
+      "metadata_import": false,
+      "training_use": false,
+      "public_display": false,
+      "expires_at": "YYYY-MM-DD",
+      "commercial_use_authorized": false
+    }
+  }
+}

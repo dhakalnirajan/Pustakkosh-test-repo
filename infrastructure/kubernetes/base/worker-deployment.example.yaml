@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pustakosh-metadata-worker
+  namespace: pustakosh
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: pustakosh-metadata-worker}
+  template:
+    metadata:
+      labels: {app: pustakosh-metadata-worker}
+    spec:
+      serviceAccountName: pustakosh-metadata-worker # Bind this SA to AWS IAM via IRSA/workload identity.
+      containers:
+        - name: worker
+          image: registry.example.com/pustakosh-worker:REPLACE_WITH_IMMUTABLE_TAG
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: {name: pustakosh-config}
+            - secretRef: {name: pustakosh-secrets}
+          env:
+            - name: APP_ENV
+              value: production
+            - name: SQS_METADATA_IMPORT_QUEUE_URL
+              valueFrom: {secretKeyRef: {name: pustakosh-secrets, key: sqs-metadata-import-queue-url}}
+            - name: METADATA_IMPORT_BUCKET
+              valueFrom: {secretKeyRef: {name: pustakosh-secrets, key: metadata-import-bucket}}
+            - name: AWS_REGION
+              value: us-east-1
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: "2", memory: 2Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 1Gi}

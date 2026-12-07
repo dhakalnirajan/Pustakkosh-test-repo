@@ -1,0 +1,14 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+SQLAlchemy>=2.0.40,<2.1
+psycopg[binary]>=3.2.10,<3.4
+alembic==1.14.0
+pydantic-settings==2.7.0
+PyJWT[crypto]==2.10.1
+argon2-cffi==23.1.0
+python-multipart==0.0.20
+httpx==0.28.1
+pytest==8.3.4
+email-validator==2.2.0
+redis[asyncio]==5.2.1
+boto3>=1.35,<2

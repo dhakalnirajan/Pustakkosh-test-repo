@@ -1,0 +1,25 @@
+[Unit]
+Description=Pustakosh tenant-scoped model inference gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pustakosh
+Group=pustakosh
+WorkingDirectory=/opt/pustakosh
+EnvironmentFile=/etc/pustakosh/pustakosh.env
+Environment=MODEL_ROOT=/var/lib/pustakosh/models
+Environment=PYTHONPATH=/opt/pustakosh/ml
+ExecStart=/opt/pustakosh/.venv/bin/python -m uvicorn pustakosh_ml.serve:app --app-dir /opt/pustakosh/ml --host 127.0.0.1 --port 8100 --workers 1
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/pustakosh /var/log/pustakosh
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
