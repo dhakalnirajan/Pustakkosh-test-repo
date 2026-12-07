@@ -87,9 +87,3 @@ data/import/*
 
 backend/*.bak
 backend/pustakosh.db-*
-
-
-AGENTS.md
-ARCHITECTURE.md
-BUILD_STATUS.md
-
