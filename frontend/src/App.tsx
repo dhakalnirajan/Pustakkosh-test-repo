@@ -15,15 +15,16 @@ import { SearchCommandPopover } from "./components/SearchCommandPopover";
 import { ReviewModerationQueue } from "./components/ReviewModerationQueue";
 import { api, ApiError, clearTokens, getAccessToken, getRefreshToken, jsonBody, saveTokens } from "./lib/api";
 import type { Activity, Book, Collection, GraphResponse, ProfileSummary, ReadingProgress, UserProfile, ReaderInterests, LibraryOverviewItem } from "./types";
+import AdminLogsPage from "./pages/AdminLogsPage";
 import "./style.css";
 
-type Tab = "Discover" | "Search" | "Recommendations" | "Collections" | "My Reading" | "Local Reader" | "Book Orbit" | "Catalog Studio" | "Profile";
+type Tab = "Discover" | "Search" | "Recommendations" | "Collections" | "My Reading" | "Local Reader" | "Book Orbit" | "Catalog Studio" | "Admin Logs" | "Profile";
 type AuthMode = "login" | "register";
 
 const ROUTES: Record<Tab, string> = {
   Discover: "/", Search: "/explore", Recommendations: "/recommendations",
   Collections: "/library", "My Reading": "/reading", "Local Reader": "/reader",
-  "Book Orbit": "/graph", "Catalog Studio": "/catalog", Profile: "/profile",
+  "Book Orbit": "/graph", "Catalog Studio": "/catalog", "Admin Logs": "/admin/logs", Profile: "/profile",
 };
 const ROUTE_TABS = Object.fromEntries(Object.entries(ROUTES).map(([tab, route]) => [route, tab])) as Record<string, Tab>;
 
@@ -45,6 +46,7 @@ const navigation: Array<{ label: Tab; icon: typeof Compass; description: string 
   { label: "Local Reader", icon: BookOpen, description: "Read a file on this device" },
   { label: "Book Orbit", icon: Orbit, description: "Explore metadata links" },
   { label: "Catalog Studio", icon: LibraryBig, description: "Create catalog records" },
+  { label: "Admin Logs", icon: FileText, description: "Inspect backend logs" },
   { label: "Profile", icon: UserRound, description: "Account and settings" },
 ];
 
@@ -57,6 +59,7 @@ const headings: Record<Tab, { eyebrow: string; title: string; description: strin
   "Local Reader": { eyebrow: "PRIVATE BY DESIGN", title: "Read files on this device.", description: "Open a PDF or text file locally. Its contents are never uploaded to Pustakosh." },
   "Book Orbit": { eyebrow: "RELATIONSHIPS IN THE CATALOG", title: "Explore the book universe.", description: "Inspect shared authors, subjects, languages, and metadata connections." },
   "Catalog Studio": { eyebrow: "CATALOG EDITOR WORKSPACE", title: "Create bibliographic records.", description: "Add work-level metadata and edition-specific identifiers to the shared catalog." },
+  "Admin Logs": { eyebrow: "SYSTEM DIAGNOSTICS", title: "Backend log viewer.", description: "Tail and filter application logs from the workspace." },
   Profile: { eyebrow: "READER ACCOUNT", title: "Your reading profile.", description: "Manage your account, signals, collections, and privacy controls." },
 };
 
@@ -791,6 +794,12 @@ export default function App() {
               <ReviewModerationQueue enabled={profile?.role === "tenant_admin" || profile?.role === "platform_admin"} />
             </section>
           ) : <div className="empty-state"><ShieldCheck size={27} /><h3>Catalog editor role required.</h3><p>This area is visible only to catalog editors and administrators. Role assignment is an operator-controlled database operation.</p></div>)}
+
+          {tab === "Admin Logs" && ((profile?.role === "tenant_admin" || profile?.role === "platform_admin") ? (
+            <AdminLogsPage />
+          ) : (
+            <div className="empty-state"><ShieldCheck size={27} /><h3>Administrator role required.</h3><p>System logs are visible only to tenant or platform administrators.</p></div>
+          ))}
 
           {tab === "Profile" && authPanel}
 

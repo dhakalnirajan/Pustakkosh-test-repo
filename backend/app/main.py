@@ -1,4 +1,5 @@
 from __future__ import annotations
+from app.admin_system_logs import router as admin_system_logs_router
 
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -1867,3 +1868,5 @@ if settings.app_env.lower() == "production" and (_LOCAL_FRONTEND_DIST / "index.h
         if candidate.is_file() and _LOCAL_FRONTEND_DIST.resolve() in candidate.parents:
             return FileResponse(candidate)
         return FileResponse(_LOCAL_FRONTEND_DIST / "index.html")
+
+app.include_router(admin_system_logs_router)
