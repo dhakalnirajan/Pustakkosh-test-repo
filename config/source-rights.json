@@ -1,0 +1,38 @@
+{
+  "sources": {
+    "brightdata_goodreads": {
+      "approved_by": "Nirajan Dhakal",
+      "terms_url": "https://huggingface.co/datasets/BrightData/Goodreads-Books",
+      "expires_at": "2027-12-31",
+      "metadata_import": true,
+      "public_display": false,
+      "training_use": false
+    },
+    "pfaha_goodreads": {
+      "approved_by": "Nirajan Dhakal",
+      "terms_url": "https://huggingface.co/datasets/pfaha/goodreads-books",
+      "expires_at": "2027-12-31",
+      "metadata_import": true,
+      "public_display": false,
+      "training_use": false,
+      "commercial_use_authorized": false
+    },
+    "open_shelf": {
+      "approved_by": "Nirajan Dhakal",
+      "terms_url": "https://huggingface.co/datasets/meganariley/open-shelf",
+      "expires_at": "2027-12-31",
+      "metadata_import": true,
+      "public_display": false,
+      "training_use": false
+    },
+    "amazon_books_reviews": {
+      "approved_by": "Nirajan Dhakal",
+      "terms_url": "https://www.kaggle.com/datasets/mohamedbakhet/amazon-books-reviews",
+      "expires_at": "2027-12-31",
+      "metadata_import": true,
+      "training_use": false,
+      "review_training": false,
+      "review_display": false
+    }
+  }
+}

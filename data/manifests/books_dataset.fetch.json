@@ -1,0 +1,30 @@
+{
+  "source": "books_dataset",
+  "repo": "buithien/BooksDataset",
+  "requested_revision": "main",
+  "resolved_revision": "86c03de34164d8b2b00681a657b762efca6a46b5",
+  "license": "MIT claimed by dataset card; underlying provenance requires verification",
+  "downloaded_bytes": 18290959,
+  "normalized_output": "data/import/books_dataset.normalized.csv",
+  "normalized_output_bytes": 66647485,
+  "normalized_output_sha256": "3a65fef7cdb3b32046805fa54e4d765b294046cf310da3635288f400185daf93",
+  "rights_attestation": {
+    "approved_by": null,
+    "terms_url": null,
+    "expires_at": null,
+    "metadata_import": false,
+    "public_display": false,
+    "training_use": false
+  },
+  "rows_seen": 271360,
+  "metadata_rows": 271360,
+  "skipped": 0,
+  "files": [
+    {
+      "name": "Books.csv",
+      "size_bytes": 18290959,
+      "sha256": "38c399fa41ea23da5d07ad0b0841de32ffda6cf730e4eba8603aa0cd58516269"
+    }
+  ],
+  "output": "data/import/books_dataset.normalized.csv"
+}

@@ -1,0 +1,30 @@
+{
+  "source": "books_library",
+  "repo": "buithien/BooksLibrary",
+  "requested_revision": "main",
+  "resolved_revision": "98e5c3840237459bd95a346c172cffe51cce3513",
+  "license": "MIT claimed by dataset card; underlying provenance requires verification",
+  "downloaded_bytes": 66321656,
+  "normalized_output": "data/import/books_library.normalized.csv",
+  "normalized_output_bytes": 89996854,
+  "normalized_output_sha256": "75c7879b6bad876e9dac60947c756e1bdd47cf7abc6ee2689cc74c3e13b643ea",
+  "rights_attestation": {
+    "approved_by": null,
+    "terms_url": null,
+    "expires_at": null,
+    "metadata_import": false,
+    "public_display": false,
+    "training_use": false
+  },
+  "rows_seen": 103063,
+  "metadata_rows": 103063,
+  "skipped": 0,
+  "files": [
+    {
+      "name": "BooksDatasetClean.csv",
+      "size_bytes": 66321656,
+      "sha256": "e59f031f238b44b7c470ec4926e1a5c231b5cf00be9923308c19e577dd4bda53"
+    }
+  ],
+  "output": "data/import/books_library.normalized.csv"
+}
